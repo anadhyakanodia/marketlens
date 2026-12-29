@@ -16,7 +16,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check-data:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate official economic observations (not published)
+        run: python3 scripts/refresh.py "$RUNNER_TEMP/marketlens-data-check.html"
   build:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -25,7 +34,6 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html style.css app.js research.js catalogue.js _site/
-          python3 scripts/refresh.py _site/data-watch.html
           node --check _site/app.js
           node --check _site/research.js
           node --check _site/catalogue.js
